@@ -4,6 +4,11 @@ const app = {
 	INFINITE_DATA: () => `${app.DATA}/infinite`,
 } as const;
 
+const recordings = {
+	UPLOAD_LINK: '/api/recordings/upload-link',
+} as const;
+
 export const endpoints = {
 	app,
+	recordings,
 } as const;
