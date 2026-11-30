@@ -22,12 +22,14 @@ export const metadata: Metadata = {
 	description: 'Records a voice message or a short video and uploads it to a Dropbox test folder.',
 	appleWebApp: {
 		title: 'Recorder',
-		statusBarStyle: 'default',
+		statusBarStyle: 'black-translucent',
 	},
 };
 
 export const viewport: Viewport = {
-	themeColor: '#ffffff',
+	themeColor: '#000000',
+	colorScheme: 'dark',
+	viewportFit: 'cover',
 };
 
 interface RootLayoutProps {
