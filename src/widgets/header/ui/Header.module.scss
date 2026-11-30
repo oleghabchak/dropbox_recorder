@@ -2,14 +2,23 @@
 	z-index: var(--index-l);
 	display: flex;
 	min-height: var(--header-height);
-	padding-top: 12px;
+	// `black-translucent` puts the page under the iOS status bar in the Home Screen app
+	padding-top: max(12px, env(safe-area-inset-top));
 	padding-bottom: 12px;
+	border-bottom: 1px solid var(--line);
 	background-color: var(--bg-primary);
-	box-shadow: var(--shadow-s);
 
 	&__container {
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
+		max-width: 440px;
 	}
+}
+
+.tag {
+	padding: 2px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-pill);
+	letter-spacing: .14em;
 }
