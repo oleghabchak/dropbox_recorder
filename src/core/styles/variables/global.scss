@@ -9,8 +9,17 @@
 
   --color-overlay: rgba(0, 0, 0, .5);
 
-	--bg-primary: #fff;
-	--bg-secondary: #000;
+	--bg-primary: #000;
+	--bg-secondary: #fff;
+
+  // monochrome scale: the only greys are white at an alpha over the black background
+
+  --fg-primary: #fff;
+  --fg-muted: rgb(255 255 255 / 60%);
+  --fg-faint: rgb(255 255 255 / 40%);
+  --line: rgb(255 255 255 / 14%);
+  --surface: rgb(255 255 255 / 8%);
+  --surface-strong: rgb(255 255 255 / 16%);
 
   // shadows
 
@@ -27,10 +36,13 @@
   --radius-s: 6px;
   --radius-m: 12px;
   --radius-l: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 
   // transitions
 
   --transition-primary: .3s ease;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
 
   // container
 
@@ -56,6 +68,7 @@
   --font-roboto: 'Roboto';
 
   --font-family-main: var(--font-roboto), -apple-system, 'Ubuntu', sans-serif;
+  --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --font-size-s: 12px;
   --font-line-s: 18px;

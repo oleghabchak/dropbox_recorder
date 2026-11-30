@@ -1,8 +1,14 @@
+:root {
+  color-scheme: dark;
+}
+
 body {
   background-color: var(--bg-primary);
   font-size: var(--font-size-m);
   line-height: var(--font-line-m);
-  color: var(--color-black);
+  color: var(--fg-primary);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 .app {
@@ -16,5 +22,18 @@ body {
 	flex-direction: column;
   flex-grow: 1;
 	padding-top: 20px;
-	padding-bottom: 20px;
+	padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg-primary);
+  outline-offset: 3px;
 }
