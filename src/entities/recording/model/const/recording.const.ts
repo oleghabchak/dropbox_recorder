@@ -28,3 +28,5 @@ export const RECORDING_EXTENSIONS: Record<RecordingKind, readonly string[]> = {
 export const RECORDINGS_FOLDER = '/recordings';
 
 export const UPLOAD_LINK_TTL_SEC = 300;
+
+export const UPLOAD_TIMEOUT_MS = 120_000;
