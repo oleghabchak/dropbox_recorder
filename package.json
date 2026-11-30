@@ -31,16 +31,16 @@
     "@commitlint/config-conventional": "^21.2.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@svgr/webpack": "^8.1.0",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.13.0",
-    "eslint-config-next": "^16.4.2",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.4.6",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-boundaries": "^7.2.1",
+    "eslint-plugin-boundaries": "^7.4.5",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
-    "sass": "^1.106.1",
+    "sass": "^1.108.2",
     "typescript": "^6.0.3"
   }
 }
