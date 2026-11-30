@@ -74,6 +74,10 @@ Flow: the browser asks `POST /api/recordings/upload-link` for a single-use Dropb
 
 Files land in `Apps/<app name>/recordings/` as `<timestamp>_<voice|video>_<ios|android|other>_<browser|standalone>.<ext>`. Share that folder from the Dropbox web UI with a view-only link.
 
+The UI is a dark, black-and-white single screen: Voice/Video switch → record (live level meter, or camera preview with a front/back switch) → review (waveform player, technical details) → upload (pulsing progress circle) → placed or failed. An activity log under it records every step and can be copied for a bug report.
+
+**Optional:** `NEXT_PUBLIC_DROPBOX_FOLDER_URL` = the view-only folder link, to show "Open folder" after an upload. It is built into the page, so set it before the deploy. ⚠ The page has no login: anyone who uploads once sees the link and can play every recording in the folder. Use it only for a short-lived test with test content, and unset it afterwards.
+
 ## 📡 API & Data Fetching
 
 The HTTP stack is split by responsibility:

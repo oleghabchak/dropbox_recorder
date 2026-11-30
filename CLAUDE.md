@@ -107,7 +107,9 @@ The HTTP stack is split by responsibility (all in `shared`, so no upward imports
 - `src/shared/config/env/serverEnv.config.ts` — server secrets (`DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`), behind `import 'server-only'` and read **per call**, so `next build` needs none of them. They never go into `envConfig`, which client code imports. `server-only` needs no package: Next declares the module in `next/types/global.d.ts`.
 - `src/shared/api/dropbox.api.ts` — the server-only Dropbox client. `src/app/api/recordings/upload-link/route.ts` uses it to mint a **single-use temporary upload link** (`/2/files/get_temporary_upload_link`, server-chosen path, 300 s), and the browser POSTs the file straight to Dropbox. The token never reaches the browser, and a video never passes through a Vercel Function, whose request body is capped at about 4.5 MB.
 
-**Where `request` is the wrong tool.** `entities/recording/model/api/recording.api.ts` uses `fetch`, because `request` carries three things that are wrong there: the external `baseURL` (a same-origin Route Handler is not on that host), `withCredentials` (cookies must not go to a cross-origin pre-signed upload URL), and the 401 reload (it would drop a recording held only in memory).
+**Where `request` is the wrong tool.** `entities/recording/model/api/recording.api.ts` uses `fetch` for the link and `XMLHttpRequest` for the upload, because `request` carries three things that are wrong there: the external `baseURL` (a same-origin Route Handler is not on that host), `withCredentials` (cookies must not go to a cross-origin pre-signed upload URL), and the 401 reload (it would drop a recording held only in memory). The upload is XHR rather than `fetch` because `fetch` exposes no upload progress, and the UI shows a percentage.
+
+**Server logs** go through `shared/lib/utils/serverLog` — one JSON line per event (`upload_link.issued`, `.invalid`, `.failed`), so Vercel's log search can filter on `event`. It holds the single `eslint-disable no-console` for `console.info`, because the lint config allows only `warn`/`error`.
 
 Endpoints are centralized in `src/shared/const/endpoints.const.ts`; query keys live per-entity in `model/const/*.keys.ts` (e.g. `appKeys`). Generic data hooks (`useGetData`, `useGetInfiniteData`, `usePostData`) wrap React Query in `src/entities/app/lib/hooks/`, and `src/entities/app/model/api/app.api.ts` shows the entity-API pattern.
 
@@ -127,9 +129,22 @@ The rule is [`CONVENTIONS.md` §9](CONVENTIONS.md). `src/shared/ui/Typography/` 
 - **The `color` prop only works because of the `Omit`.** `<p>` and `<span>` carry the legacy HTML `color` attribute in React's types, typed `string`; without omitting it the token union unions with `string`, collapses to `string`, and every colour typo compiles. Verified in this repo: `<Text color={'tomato'}>` fails to compile, as do `weight={'800'}` and `size={'xl'}`.
 - **`weight` is narrowed to what the sheet emits.** The shared `Weight` type allows `800`/`900`, for which there are no rules — `cls['w-800']` would be `undefined`, get filtered out of `additional`, and the element would silently keep its inherited weight. `TextWeightPreset` is `Extract<Weight, '400' | '500' | '600' | '700'>` so the mistake cannot be made.
 
+### Recorder (`features/recordMessage`) — what is easy to undo
+
+The home page is one state-driven screen: capture → review → uploading → placed / failed, with an activity log under it. Four things in it look arbitrary and are not:
+
+- **The AudioContext is created synchronously inside the Record tap**, before the first `await`, because iOS starts audio only from a user gesture; `startRecorder` calls `resume()` again once the microphone is open, because browsers also allow audio while capture is live. Measured in headless Chrome: a context created before capture, outside a real gesture, stays `suspended` and the level meter draws nothing.
+- **Stop releases everything at once** — tracks stopped, AudioContext closed (`useCaptureResources.releaseCapture`). While either is open, iOS routes playback to the earpiece at low volume, which breaks "play it with sound".
+- **The analyser is never connected to the destination**, so the microphone is not played back. `ffprobe` on recordings made with the meter running shows the same codecs and levels as without it.
+- **The activity log is a feature store with a plain-function API** (`model/api/activityLog.api.ts`, the `modalApi` pattern), so hooks and mutation callbacks log from outside render. It holds no personal data: events, MIME types, sizes, server-built file names.
+
+`NEXT_PUBLIC_DROPBOX_FOLDER_URL` (read through `envConfig`) shows an "Open folder" link after an upload. The page has no login, so anyone who uploads once can see that link and play every file in the folder — leave it unset outside a short-lived test with test content.
+
 ### Styling — the `undefined` class
 
 **SCSS + CSS Modules** (`*.module.scss`), compiled by `sass` (built into Turbopack). Global styles, variables, resets and breakpoints live in `src/core/styles/`. No Tailwind, no CSS-in-JS, **no Prettier** — formatting is `@stylistic` via ESLint. The conventions are [`CONVENTIONS.md` §9](CONVENTIONS.md).
+
+**The theme is dark black-and-white.** `global.scss` sets a black background, and the only greys are white at an alpha over it (`--fg-muted` 60 %, `--fg-faint` 40 %, `--line` 14 %, `--surface` 8 %, `--surface-strong` 16 %). The kit carries the matching tokens: `Button variant='outline'` (transparent, `--line` hairline) and `Text color='muted'`. Safe-area insets are part of the layout because the Home Screen app runs `viewport-fit=cover` with a `black-translucent` status bar.
 
 **Why the script exists at all.** Two facts combine into a bug neither lint nor the build can see:
 

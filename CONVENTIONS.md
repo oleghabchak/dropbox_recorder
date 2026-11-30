@@ -180,6 +180,7 @@ An overlay must call `useModalDismiss()` when its **leave animation ends**, neve
 - Endpoints in `shared/const/endpoints.const.ts`, query keys per entity in `model/const/*.keys.ts`.
 - **No file in `shared/const` imports another.** Each is one flat theme; a constant that needs two of them is policy and belongs with its consumer.
 - Cookies and tokens are read **server-side only** — `proxy.ts` via `req.cookies`, Server Components via `next/headers`. No `js-cookie`, no client route guard.
+- **Server-side events go through `serverLog`** (`shared/lib/utils/serverLog`), one JSON line each — never a request body, a token, an IP address or a user agent.
 - **Never log an error object that may carry a request.** `console.error(axiosError)` serialises `config.data`, i.e. the request body — a plaintext password on a failed sign-in. Log a projection: status, method, url.
 - Per the org rules: no real personal data in code, fixtures, logs or examples. Synthetic placeholders only.
 
@@ -204,6 +205,8 @@ Reach for a kit primitive before writing CSS. A `*.module.scss` holds only what 
 - **Moving `display`/`gap`/font CSS out of a module can delete the class.** If the emptied block had no other own declarations, `cls.<block>` stops existing — drop `className={cls.block}` from the JSX in the same edit.
 - **Overriding a kit component:** a *variant* class (`.btn.primary`, `.modal.size-m`) is `0-2-0` and beats a single class regardless of order — pass the prop that removes the competing rule instead. A *base* single-class rule (`.flex { display: flex }`) only ties with your module class, and a tie is decided by `<link>` order, which changes with the import graph — double the class (`.x.x`). Prefer a property that cannot collide at all (`max-width` over `width`).
 - Design tokens are CSS custom properties in `core/styles/variables/global.scss` — use `var(--token)` directly, no import.
+- **No hex greys.** The palette is black and white; a grey is a token (`--fg-muted`, `--fg-faint`, `--line`, `--surface`, `--surface-strong`), and secondary text is `Text color='muted'`.
+- Fixed and full-height UI pads with `env(safe-area-inset-*)` — the Home Screen app draws under the status bar.
 - `100dvh`, not `100vh` (script-enforced).
 - `@use` is module-scoped: import helpers in every `*.module.scss` that uses them, never once in `index.scss`.
 - Global offset utilities (`mt-12`, `ml-a`) are a last resort — a `Stack` prop or a module rule first.
@@ -296,4 +299,8 @@ A rule belongs here; the story behind it belongs there. Do not write the same th
 | A Route Handler | `src/app/api/recordings/upload-link/route.ts` |
 | A server-only third-party client | `shared/api/dropbox.api.ts` + `shared/config/env/serverEnv.config.ts` |
 | A request contract shared by client and server | `entities/recording` (`parseUploadLinkRequest` + types + const) |
+| A canvas visualiser over a media stream | `features/recordMessage/ui/LevelMeter` (rAF loop keyed on the analyser) |
+| A hook over a media element | `features/recordMessage/lib/hooks/useMediaPlayback.ts` |
+| A feature store with a non-React API | `features/recordMessage/model/{store,selectors,api}/activityLog.*` |
+| A client-only value without a hydration mismatch | `features/recordMessage/ui/InstallHint` (`useSyncExternalStore`) |
 | A route-group layout | `src/app/(pages)/(public)/layout.tsx` |
