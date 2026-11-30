@@ -41,12 +41,13 @@ Next.js 16 (App Router, Turbopack) + React 19 + TypeScript, following **Feature-
 ```
 src/
 ├── core/           # highest layer: providers (react-query, modals), global SCSS, ambient types
-├── app/            # Next App Router — FSD "pages" layer (routes, layouts, error/loading files)
+├── app/            # Next App Router — FSD "pages" layer (routes, layouts, error/loading files, `api/` Route Handlers, `manifest.webmanifest`, `apple-icon.png`)
 ├── widgets/        # composite UI blocks (header, exampleBar, appFallback)
-├── features/       # cross-entity business logic (exampleModal)
-├── entities/       # domain models (app — example entity)
-├── shared/         # api (request helper), config (axios/react-query/env/router), const, lib (hooks, utils, modal manager), types, UI kit, assets
+├── features/       # cross-entity business logic (exampleModal, recordMessage — the recorder on the home page)
+├── entities/       # domain models (app — example entity; recording — the upload contract shared by client and Route Handler)
+├── shared/         # api (request helper, server-only Dropbox client), config (axios/react-query/env/router), const, lib (hooks, utils, modal manager), types, UI kit, assets
 └── proxy.ts        # Next.js proxy (auth gate) — see Routing & auth
+public/             # PWA icons referenced by the manifest (icon-192.png, icon-512.png)
 ```
 
 **Custom naming vs standard FSD:** `pages → app`, `app → core`. So `core` is the top layer and Next's routing directory `src/app` is the "pages" layer.
@@ -72,6 +73,7 @@ Access is gated by **`src/proxy.ts`** (Next 16 "proxy" convention — the rename
 - `routerConfig.public` / `routerConfig.guestOnly` — path allowlists (prefix-aware: `/dashboard` also covers `/dashboard/*`, `/` matches only `/`).
 - **Secure-by-default:** any route not listed as `public` or `guestOnly` is **private**. Add a private page → it is protected automatically; add a public/guest page → list its path.
 - Redirect targets (`redirectUnauthenticated`/`redirectAuthenticated`) must point to a reachable (`public`/`guestOnly`) route to avoid loops.
+- **The matcher skips `/api`, Next internals, metadata files and image extensions.** `manifest.webmanifest` is in that list because the proxy otherwise answered it with a 307 to `/`, so "Add to Home Screen" received HTML instead of a manifest. A metadata file without an image extension (a generated `/icon`, a `/sw.js`) needs the same entry. The other side of it: **a Route Handler under `src/app/api` is never gated**, so it validates and protects itself.
 
 **Auth model:** the session is an **httpOnly cookie set by the backend** on login; the browser sends it automatically (axios `withCredentials: true`). It is only ever read **server-side** — in `proxy.ts` via `req.cookies`, and in Server Components/Route Handlers via `next/headers`. There is **no client-side token reading (no `js-cookie`) and no client route guard**. Proxy is an *optimistic* pre-filter; enforce real authorization close to the data.
 
@@ -102,6 +104,10 @@ The HTTP stack is split by responsibility (all in `shared`, so no upward imports
 
 - `src/shared/config/axios/axiosClient.config.ts` — the configured Axios instance (`axiosClient`), `baseURL` from `envConfig.BASE_URL` (`NEXT_PUBLIC_API_BASE_URL`, see `src/shared/config/env/env.config.ts`), `withCredentials: true`. Response interceptor: on **401** clears the React Query cache and redirects to `appRoutes.HOME` (the httpOnly cookie is backend-managed, not cleared from JS).
 - `src/shared/api/request.ts` — a thin typed `request` wrapper (`get`/`post`/`put`/`patch`/`delete`) over the instance. **Entity/feature API modules build on `request`, not on the raw instance.**
+- `src/shared/config/env/serverEnv.config.ts` — server secrets (`DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`), behind `import 'server-only'` and read **per call**, so `next build` needs none of them. They never go into `envConfig`, which client code imports. `server-only` needs no package: Next declares the module in `next/types/global.d.ts`.
+- `src/shared/api/dropbox.api.ts` — the server-only Dropbox client. `src/app/api/recordings/upload-link/route.ts` uses it to mint a **single-use temporary upload link** (`/2/files/get_temporary_upload_link`, server-chosen path, 300 s), and the browser POSTs the file straight to Dropbox. The token never reaches the browser, and a video never passes through a Vercel Function, whose request body is capped at about 4.5 MB.
+
+**Where `request` is the wrong tool.** `entities/recording/model/api/recording.api.ts` uses `fetch`, because `request` carries three things that are wrong there: the external `baseURL` (a same-origin Route Handler is not on that host), `withCredentials` (cookies must not go to a cross-origin pre-signed upload URL), and the 401 reload (it would drop a recording held only in memory).
 
 Endpoints are centralized in `src/shared/const/endpoints.const.ts`; query keys live per-entity in `model/const/*.keys.ts` (e.g. `appKeys`). Generic data hooks (`useGetData`, `useGetInfiniteData`, `usePostData`) wrap React Query in `src/entities/app/lib/hooks/`, and `src/entities/app/model/api/app.api.ts` shows the entity-API pattern.
 

@@ -174,7 +174,9 @@ An overlay must call `useModalDismiss()` when its **leave animation ends**, neve
 
 ## 7. Data layer
 
-- Entity API modules build on `shared/api/request`, never the raw axios instance.
+- Entity API modules build on `shared/api/request`, never the raw axios instance — **except** a call to a same-origin Route Handler or to a third-party pre-signed URL, which uses `fetch` in the same entity API module (`entities/recording/model/api/recording.api.ts`; the reasons are in `CLAUDE.md` "API layer").
+- Server secrets are read only in `shared/config/env/serverEnv.config.ts` (`import 'server-only'`, read per call) — never in `envConfig`, never with a `NEXT_PUBLIC_` prefix.
+- A Route Handler is glue: parse the body with the entity's validator, call a `server-only` client, return `Response.json`. `/api` is outside the proxy, so the handler is its own guard.
 - Endpoints in `shared/const/endpoints.const.ts`, query keys per entity in `model/const/*.keys.ts`.
 - **No file in `shared/const` imports another.** Each is one flat theme; a constant that needs two of them is policy and belongs with its consumer.
 - Cookies and tokens are read **server-side only** — `proxy.ts` via `req.cookies`, Server Components via `next/headers`. No `js-cookie`, no client route guard.
@@ -291,4 +293,7 @@ A rule belongs here; the story behind it belongs there. Do not write the same th
 | A widget composing a feature | `widgets/exampleBar/ui/ExampleButtons` |
 | A static content list | `widgets/exampleBar/model/data/example.data.tsx` |
 | A page | `src/app/(pages)/(public)/(home)/page.tsx` over `ui/HomePage/HomePage.tsx` |
+| A Route Handler | `src/app/api/recordings/upload-link/route.ts` |
+| A server-only third-party client | `shared/api/dropbox.api.ts` + `shared/config/env/serverEnv.config.ts` |
+| A request contract shared by client and server | `entities/recording` (`parseUploadLinkRequest` + types + const) |
 | A route-group layout | `src/app/(pages)/(public)/layout.tsx` |

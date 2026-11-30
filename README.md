@@ -52,7 +52,27 @@ src/
 Dependency direction (low → high): `shared → entities → features → widgets → app → core`.
 A layer may import only from itself and lower layers — **enforced by `eslint-plugin-boundaries`**, so upward/sideways imports fail lint.
 
-On the home page you'll find usage examples of the UI-kit components (delete the `example*` widgets/features when you start your own app).
+The home page is the voice/video recorder test (`features/recordMessage`, see below). The `example*` widgets/features stay in the tree as UI-kit usage examples.
+
+## 🎙️ Dropbox recorder
+
+The home page records a voice message (max 60 s) or a short video (max 15 s) with `MediaRecorder`, plays it back locally, and uploads it to a Dropbox test folder. It also works as a Home Screen web app (`src/app/manifest.webmanifest`).
+
+Flow: the browser asks `POST /api/recordings/upload-link` for a single-use Dropbox upload link, then POSTs the file straight to Dropbox. The Dropbox credentials stay on the server (a Vercel Function).
+
+**One-time setup** (never paste the values into chat, code or a commit):
+
+1. Dropbox App Console → *Create app* → **Scoped access** → **App folder**. On the *Permissions* tab, enable only `files.content.write`.
+2. Get a refresh token in your own terminal: open `https://www.dropbox.com/oauth2/authorize?client_id=<APP_KEY>&response_type=code&token_access_type=offline`, then exchange the code with `curl https://api.dropboxapi.com/oauth2/token -d code=<CODE> -d grant_type=authorization_code -u <APP_KEY>:<APP_SECRET>`.
+3. Set these server-only variables (no `NEXT_PUBLIC_` prefix) in `.env.local` and in Vercel → Environment Variables (type *Sensitive*):
+
+   ```
+   DROPBOX_APP_KEY
+   DROPBOX_APP_SECRET
+   DROPBOX_REFRESH_TOKEN
+   ```
+
+Files land in `Apps/<app name>/recordings/` as `<timestamp>_<voice|video>_<ios|android|other>_<browser|standalone>.<ext>`. Share that folder from the Dropbox web UI with a view-only link.
 
 ## 📡 API & Data Fetching
 
