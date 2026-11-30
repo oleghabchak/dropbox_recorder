@@ -1,0 +1,18 @@
+.video {
+	width: 100%;
+	max-width: 480px;
+	max-height: 60dvh;
+	object-fit: contain;
+	background: var(--color-black);
+	border-radius: var(--radius-m);
+}
+
+// the front camera preview reads as a mirror; the recorded file itself is not flipped
+.mirrored {
+	transform: scaleX(-1);
+}
+
+.audio {
+	width: 100%;
+	max-width: 480px;
+}
