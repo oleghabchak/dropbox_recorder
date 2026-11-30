@@ -1,0 +1,112 @@
+.button {
+	position: relative;
+	flex-shrink: 0;
+	width: 88px;
+	height: 88px;
+	border-radius: 50%;
+
+	&:disabled {
+		opacity: .35;
+		cursor: not-allowed;
+	}
+}
+
+.ring {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	transform: rotate(-90deg);
+}
+
+.track {
+	fill: none;
+	stroke: var(--fg-primary);
+	stroke-width: 3;
+	transition: opacity .3s;
+}
+
+.arc {
+	fill: none;
+	stroke: var(--fg-primary);
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	opacity: 0;
+	transition: stroke-dashoffset .1s linear, opacity .3s;
+}
+
+.core {
+	position: absolute;
+	inset: 9px;
+	border-radius: 50%;
+	background: var(--fg-primary);
+	transition: inset .35s var(--ease-out), border-radius .35s var(--ease-out), transform .15s;
+}
+
+.button:active .core {
+	transform: scale(.92);
+}
+
+.recording {
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -6px;
+		border: 1px solid var(--fg-primary);
+		border-radius: 50%;
+		animation: halo 1.8s var(--ease-out) infinite;
+	}
+
+	.track {
+		opacity: .25;
+	}
+
+	.arc {
+		opacity: 1;
+	}
+
+	.core {
+		inset: 29px;
+		border-radius: 8px;
+	}
+}
+
+.busy .core {
+	animation: breathe 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes halo {
+	from {
+		opacity: .5;
+		transform: scale(.92);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.16);
+	}
+}
+
+@keyframes breathe {
+	from {
+		opacity: .55;
+		transform: scale(.82);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.recording::before,
+	.busy .core {
+		animation: none;
+	}
+
+	.core {
+		transition: none;
+	}
+}

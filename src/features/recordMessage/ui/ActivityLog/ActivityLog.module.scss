@@ -1,0 +1,162 @@
+.log {
+	width: 100%;
+	padding: 10px 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-l);
+	background: var(--surface);
+}
+
+.head {
+	min-height: 32px;
+	padding: 0 4px 6px;
+}
+
+.tool {
+	display: grid;
+	place-items: center;
+	min-width: 32px;
+	min-height: 32px;
+	padding: 0 8px;
+	border-radius: var(--radius-pill);
+	color: var(--fg-muted);
+	transition: color .2s, background-color .2s;
+
+	&:active {
+		background: var(--surface-strong);
+	}
+}
+
+.toggle {
+	min-height: 32px;
+	padding: 0 6px 0 10px;
+	border-radius: var(--radius-pill);
+	color: var(--fg-muted);
+	white-space: nowrap;
+
+	&:active {
+		background: var(--surface-strong);
+	}
+}
+
+.chevron {
+	transition: transform .3s var(--ease-out);
+}
+
+.chevronUp {
+	transform: rotate(180deg);
+}
+
+.list {
+	max-height: 34dvh;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: auto 16px 1fr;
+	align-items: start;
+	column-gap: 10px;
+	padding: 6px 8px;
+	border-radius: 10px;
+	color: var(--fg-primary);
+	animation: row-in .45s var(--ease-out) both;
+}
+
+.time {
+	font-family: var(--font-family-mono);
+	font-variant-numeric: tabular-nums;
+	opacity: .45;
+}
+
+.marker {
+	margin-top: 1px;
+	opacity: .55;
+}
+
+.body {
+	column-gap: 6px;
+	min-width: 0;
+}
+
+.detail {
+	min-width: 0;
+	font-family: var(--font-family-mono);
+	overflow-wrap: anywhere;
+	opacity: .6;
+}
+
+.success .marker {
+	opacity: 1;
+
+	path {
+		stroke-width: 2.5;
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		animation: draw .5s .15s var(--ease-out) forwards;
+	}
+}
+
+.error {
+	color: var(--color-black);
+	background: var(--fg-primary);
+	animation: row-in .45s var(--ease-out) both, nudge .5s .2s var(--ease-out);
+
+	.marker,
+	.time {
+		opacity: .7;
+	}
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@keyframes row-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes nudge {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	30% {
+		transform: translateX(-4px);
+	}
+	60% {
+		transform: translateX(3px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.row,
+	.error {
+		animation: none;
+	}
+
+	.success .marker path {
+		stroke-dashoffset: 0;
+		animation: none;
+	}
+}

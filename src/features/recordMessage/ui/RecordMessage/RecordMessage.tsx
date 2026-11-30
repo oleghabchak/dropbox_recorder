@@ -3,15 +3,21 @@
 import { useState } from 'react';
 
 import { RecordingKind } from '@entities/recording';
-import { Button } from '@shared/ui/Button';
-import { FlexH, FlexV } from '@shared/ui/Stack';
-import { Text } from '@shared/ui/Typography';
+import { classNames } from '@shared/lib/utils/classNames';
+import { FlexV } from '@shared/ui/Stack';
 
-import { useMediaRecorder } from '../../lib/hooks/useMediaRecorder';
-import { formatDuration } from '../../lib/utils/formatRecording.util';
-import { KIND_LABELS, MAX_DURATION_MS, RecorderPhase } from '../../model/const/recorder.const';
-import { LivePreview } from './LivePreview';
-import { RecordingResult } from './RecordingResult';
+import { useRecorderSession } from '../../lib/hooks/useRecorderSession';
+import { useSendRecording } from '../../lib/hooks/useSendRecording';
+import { getRecorderView, isUploadStage, toSendVariables } from '../../lib/utils/recorderView.util';
+import { RecorderPhase, RecorderView } from '../../model/const/recorder.const';
+import { ActivityLog } from '../ActivityLog/ActivityLog';
+import { CaptureView } from '../CaptureView/CaptureView';
+import { InstallHint } from '../InstallHint/InstallHint';
+import { ModeSwitch } from '../ModeSwitch/ModeSwitch';
+import { ReviewView } from '../ReviewView/ReviewView';
+import { UploadView } from '../UploadView/UploadView';
+
+import cls from './RecordMessage.module.scss';
 
 type RecordMessageProps = {
 	className?: string;
@@ -19,39 +25,63 @@ type RecordMessageProps = {
 
 const RecordMessage = ({ className }: RecordMessageProps) => {
 	const [kind, setKind] = useState<RecordingKind>(RecordingKind.VOICE);
-	const { phase, stream, recording, elapsedMs, error, start, stop, clear } = useMediaRecorder();
-	const isRecording = phase === RecorderPhase.RECORDING;
+	const session = useRecorderSession();
+	const upload = useSendRecording();
+	const view = getRecorderView(Boolean(session.recording), upload);
+	const isLocked = view !== RecorderView.CAPTURE
+		|| session.phase === RecorderPhase.RECORDING
+		|| session.phase === RecorderPhase.REQUESTING;
 
-	const handleKindChange = (nextKind: RecordingKind) => {
-		setKind(nextKind);
-		clear();
+	const handleKindChange = (next: RecordingKind) => {
+		if (next === kind) {
+			return;
+		}
+
+		setKind(next);
+		session.release();
+
+		if (next === RecordingKind.VIDEO) {
+			session.prepareCamera();
+		}
+	};
+
+	const handleSend = () => {
+		const variables = session.recording && toSendVariables(session.recording);
+
+		if (variables) {
+			upload.send(variables);
+		}
+	};
+
+	const handleNew = () => {
+		upload.reset();
+		session.discard(kind);
 	};
 
 	return (
-		<FlexV className={className} as={'section'} gap={'16'}>
-			<FlexH gap={'8'} role={'group'} aria-label={'Recording type'}>
-				{Object.values(RecordingKind).map(option => (
-					<Button
-						key={option}
-						variant={option === kind ? 'black' : 'white'}
-						aria-pressed={option === kind}
-						disabled={phase !== RecorderPhase.IDLE}
-						onClick={() => handleKindChange(option)}
-					>
-						{KIND_LABELS[option]}
-					</Button>
-				))}
-			</FlexH>
-			<FlexH gap={'12'} align={'center'}>
-				<Button onClick={isRecording ? stop : () => start(kind)} disabled={phase === RecorderPhase.REQUESTING}>
-					{isRecording ? 'Stop' : 'Record'}
-				</Button>
-				{isRecording && <Text>{`${formatDuration(elapsedMs)} / ${formatDuration(MAX_DURATION_MS[kind])}`}</Text>}
-			</FlexH>
-			{stream && kind === RecordingKind.VIDEO && <LivePreview stream={stream} />}
-			{error && <Text role={'alert'}>{error}</Text>}
-			{/* keyed by the recording, so a new take starts with a fresh send state */}
-			{recording && <RecordingResult key={recording.url} recording={recording} />}
+		<FlexV as={'section'} grow gap={'20'} className={classNames(cls.screen, {}, [className])} aria-label={'Recorder'}>
+			<InstallHint />
+			<ModeSwitch value={kind} disabled={isLocked} onChange={handleKindChange} />
+			{view === RecorderView.CAPTURE && <CaptureView kind={kind} session={session} />}
+			{view === RecorderView.REVIEW && session.recording && (
+				<ReviewView
+					key={session.recording.url}
+					recording={session.recording}
+					onDiscard={handleNew}
+					onSend={handleSend}
+				/>
+			)}
+			{isUploadStage(view) && (
+				<UploadView
+					stage={view}
+					progress={upload.progress}
+					fileName={upload.fileName}
+					errorMessage={upload.error?.message}
+					onRetry={handleSend}
+					onNew={handleNew}
+				/>
+			)}
+			<ActivityLog />
 		</FlexV>
 	);
 };

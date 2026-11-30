@@ -1,0 +1,45 @@
+.view {
+	width: 100%;
+	animation: enter .4s var(--ease-out) both;
+}
+
+.stage {
+	width: 100%;
+	min-height: 300px;
+}
+
+.caption {
+	width: 100%;
+	max-width: 340px;
+}
+
+.detail {
+	font-family: var(--font-family-mono);
+	overflow-wrap: anywhere;
+}
+
+.dock {
+	width: 100%;
+}
+
+.action {
+	min-height: 52px;
+	border-radius: var(--radius-pill);
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.view {
+		animation: none;
+	}
+}
