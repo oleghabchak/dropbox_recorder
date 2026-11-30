@@ -1,0 +1,12 @@
+// the `size={'custom'}` counterpart: the kit emits no size class, so nothing competes with this
+.custom {
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.surface {
+	padding: 10px 16px;
+	border-radius: var(--radius-m);
+	background-color: var(--color-black);
+	color: var(--color-white);
+}

@@ -1,0 +1,28 @@
+.container {
+	max-width: var(--container-width);
+	width: calc(100% - (var(--container-gap) * 2));
+	margin-right: auto;
+	margin-left: auto;
+
+	&.fluid {
+		max-width: 100%;
+	}
+
+	// Display
+
+	&.flex {
+		display: flex;
+	}
+	&.grid {
+		display: grid;
+	}
+
+	// Orientation
+
+	&.horizontal {
+		flex-direction: row;
+	}
+	&.vertical {
+		flex-direction: column;
+	}
+}

@@ -1,0 +1,20 @@
+body {
+  background-color: var(--bg-primary);
+  font-size: var(--font-size-m);
+  line-height: var(--font-line-m);
+  color: var(--color-black);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+	min-height: 100dvh;
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+  flex-grow: 1;
+	padding-top: 20px;
+	padding-bottom: 20px;
+}

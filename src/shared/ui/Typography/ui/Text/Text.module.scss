@@ -1,0 +1,57 @@
+// flat, one class per token: no block class and no nesting, so the emitted class list is exactly
+// the tokens the props asked for and there is nothing for a caller's module to out-specify
+
+// sizes — font-size and line-height always travel together, or vertical rhythm dies
+// there is deliberately no `.custom`: that size opts out of the scale, see TextSizePreset
+
+.s {
+	font-size: var(--font-size-s);
+	line-height: var(--font-line-s);
+}
+.m {
+	font-size: var(--font-size-m);
+	line-height: var(--font-line-m);
+}
+.l {
+	font-size: var(--font-size-l);
+	line-height: var(--font-line-l);
+}
+
+// colors
+
+.white {
+	color: var(--color-white);
+}
+.black {
+	color: var(--color-black);
+}
+.inherit {
+	color: inherit;
+}
+
+// align
+
+.left {
+	text-align: left;
+}
+.center {
+	text-align: center;
+}
+.right {
+	text-align: right;
+}
+
+// weight
+
+.w-400 {
+	font-weight: 400;
+}
+.w-500 {
+	font-weight: 500;
+}
+.w-600 {
+	font-weight: 600;
+}
+.w-700 {
+	font-weight: 700;
+}

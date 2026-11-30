@@ -1,0 +1,65 @@
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # npm dependencies
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'Europe/Kyiv'
+    open-pull-requests-limit: 10
+    labels:
+      - 'dependencies'
+    commit-message:
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(deps-dev)'
+    ignore:
+      # Stay on TypeScript 6: typescript-eslint peers `typescript <6.1.0` and isn't TS-7-ready —
+      # `npm run lint` crashes (typescript-estree reads TS internals removed in the native "tsgo").
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # @types/node tracks the Node runtime major (Active LTS = 24). Bump together with .nvmrc /
+      # engines when we move to Node 26 (it becomes Active LTS ~Nov 2026).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      # All non-breaking prod updates land in a single PR
+      prod-minor-patch:
+        dependency-type: 'production'
+        update-types:
+          - 'minor'
+          - 'patch'
+      # All non-breaking dev updates land in a separate single PR
+      dev-minor-patch:
+        dependency-type: 'development'
+        update-types:
+          - 'minor'
+          - 'patch'
+    # Major bumps are intentionally left out of the groups above,
+    # so Dependabot opens one PR per major for a careful, reviewed upgrade.
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions used in workflows (.github/workflows/*)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'Europe/Kyiv'
+    open-pull-requests-limit: 5
+    labels:
+      - 'dependencies'
+      - 'github-actions'
+    commit-message:
+      prefix: 'ci'
+    groups:
+      github-actions:
+        update-types:
+          - 'minor'
+          - 'patch'

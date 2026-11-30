@@ -1,0 +1,17 @@
+# secret scan first: it fails fast and it is the only check here that is a security matter
+. "$(dirname -- "$0")/../scripts/sensitive-patterns.sh"
+
+staged=$(git diff --cached --name-only --diff-filter=ACM -z | tr '\0' '\n')
+blocked=$(printf '%s\n' "$staged" | grep -E "$SENSITIVE_PATH_RE" || true)
+
+if [ -n "$blocked" ]; then
+  echo "✖ Commit blocked: potentially sensitive files are staged:"
+  printf '  - %s\n' $blocked
+  echo "Unstage them (git restore --staged <file>) and add them to .gitignore."
+  echo "If a secret was already exposed, rotate it immediately."
+  exit 1
+fi
+
+npm run check:conventions
+npm run lint
+npm run build

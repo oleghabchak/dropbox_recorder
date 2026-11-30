@@ -1,0 +1,24 @@
+.flex {
+	display: flex;
+}
+
+// grow
+
+.grow {
+	flex-grow: 1;
+}
+
+// wrap
+
+.wrap {
+	flex-wrap: wrap;
+}
+
+// direction
+
+.direction-row {
+	flex-direction: row;
+}
+.direction-column {
+	flex-direction: column;
+}

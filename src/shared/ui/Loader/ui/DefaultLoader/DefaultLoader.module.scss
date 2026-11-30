@@ -1,0 +1,30 @@
+.loader {
+	border: 5px solid var(--color-black);
+	border-bottom-color: tomato;
+	border-radius: 50%;
+	display: inline-block;
+	box-sizing: border-box;
+	animation: rotation 1s linear infinite;
+
+	&.s {
+		width: 30px;
+		height: 30px;
+	}
+	&.m {
+		width: 50px;
+		height: 50px;
+	}
+	&.l {
+		width: 70px;
+		height: 70px;
+	}
+}
+
+@keyframes rotation {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
