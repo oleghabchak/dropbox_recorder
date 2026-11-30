@@ -26,7 +26,7 @@ npm run check:conventions  # the rules ESLint cannot see (scripts/check-conventi
 npm run prepare            # husky install (runs automatically on npm install)
 ```
 
-Node **>= 24** is required (see `.nvmrc` / `engines`). Run `nvm use` in the project root before installing or committing — the git hooks call `node`/`npx`, so a shell without Node 24 on `PATH` (e.g. a GUI git client) will fail them.
+Node **24** is required (`.nvmrc` is `24`; `engines.node` is `24.x`, not `>=24` — a greater-than range makes Vercel jump to the next major the day it ships). Run `nvm use` in the project root before installing or committing — the git hooks call `node`/`npx`, so a shell without Node 24 on `PATH` (e.g. a GUI git client) will fail them.
 
 Git hooks (husky v9): `pre-commit` first refuses staged files that look like secrets, then runs `npm run check:conventions` + `npm run lint` + `npm run build`; `commit-msg` runs commitlint. Both fire on every commit, so a commit on a large diff takes a minute or two — that pause is expected, not a hang.
 

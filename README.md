@@ -20,7 +20,7 @@ It follows a **Feature-Sliced Design (FSD)** architecture with a focus on stabil
 
 ## ⚙️ Requirements
 
-- **Node.js >= 24** (see `.nvmrc` / `engines`).
+- **Node.js 24** (`.nvmrc` / `engines.node` is `24.x`).
 
 ```bash
 nvm use          # picks up .nvmrc (Node 24)
