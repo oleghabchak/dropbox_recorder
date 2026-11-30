@@ -1,6 +1,6 @@
 import { Roboto } from 'next/font/google';
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 // eslint-disable-next-line boundaries/dependencies -- the Next.js root layout is the app composition root and must wire core providers
@@ -18,8 +18,16 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-	title: 'Kevych Solutions Next Template',
-	description: 'Ready to use next template',
+	title: 'Recorder test',
+	description: 'Records a voice message or a short video and uploads it to a Dropbox test folder.',
+	appleWebApp: {
+		title: 'Recorder',
+		statusBarStyle: 'default',
+	},
+};
+
+export const viewport: Viewport = {
+	themeColor: '#ffffff',
 };
 
 interface RootLayoutProps {
