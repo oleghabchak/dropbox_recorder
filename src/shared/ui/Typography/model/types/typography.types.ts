@@ -9,7 +9,7 @@ export type TextElement = 'title' | 'text';
  * edit in two places (this union and `Text.module.scss`). `inherit` is first-class: it lets a coloured
  * surface, a link or a hover state own the colour without the module fighting a kit class.
  */
-export type TextColorTheme = BaseColorTheme | 'inherit';
+export type TextColorTheme = BaseColorTheme | 'inherit' | 'muted';
 
 /** `custom` emits no size class on purpose, so the caller's own CSS owns font-size/line-height. */
 export type TextSizePreset = SizePreset | 'custom';
