@@ -64,13 +64,15 @@ Flow: the browser asks `POST /api/recordings/upload-link` for a single-use Dropb
 
 1. Dropbox App Console → *Create app* → **Scoped access** → **App folder**. On the *Permissions* tab, enable only `files.content.write`.
 2. Get a refresh token in your own terminal: open `https://www.dropbox.com/oauth2/authorize?client_id=<APP_KEY>&response_type=code&token_access_type=offline`, then exchange the code with `curl https://api.dropboxapi.com/oauth2/token -d code=<CODE> -d grant_type=authorization_code -u <APP_KEY>:<APP_SECRET>`.
-3. Set these server-only variables (no `NEXT_PUBLIC_` prefix) in `.env.local` and in Vercel → Environment Variables (type *Sensitive*):
+3. Copy `example.env` to `.env.local` and set these server-only variables (no `NEXT_PUBLIC_` prefix) there:
 
    ```
    DROPBOX_APP_KEY
    DROPBOX_APP_SECRET
    DROPBOX_REFRESH_TOKEN
    ```
+
+4. **Add the same variables to Vercel** — `.env.local` is never deployed. Vercel → Project → *Settings* → *Environment Variables*: add every variable from `example.env` that you use, for the *Production* environment (and *Preview* if you test preview deploys). Mark the three `DROPBOX_*` values as *Sensitive*. Then **redeploy**: Vercel applies a changed variable only to a new deployment, and a `NEXT_PUBLIC_*` value is built into the page at build time.
 
 Files land in `Apps/<app name>/recordings/` as `<timestamp>_<voice|video>_<ios|android|other>_<browser|standalone>.<ext>`. Share that folder from the Dropbox web UI with a view-only link.
 
