@@ -1,5 +1,6 @@
 export const appRoutes = {
 	HOME: '/',
+	SHARE: '/share',
 	// Add your routes here so they can be referenced type-safely across the app, e.g.:
 	// LOGIN: '/login',
 	// DASHBOARD: '/dashboard',
