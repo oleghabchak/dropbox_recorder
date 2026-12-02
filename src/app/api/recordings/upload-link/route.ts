@@ -30,6 +30,7 @@ export const POST = async (request: Request) => {
 		serverLog('info', 'upload_link.issued', {
 			fileName,
 			kind: payload.kind,
+			variant: payload.variant,
 			platform: payload.platform,
 			displayMode: payload.displayMode,
 			ms: Date.now() - startedAt,
