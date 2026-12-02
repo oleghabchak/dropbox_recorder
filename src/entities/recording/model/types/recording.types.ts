@@ -1,13 +1,16 @@
-import type { DisplayMode, Platform, RecordingKind } from '../const/recording.const';
+import type { DisplayMode, PhotoVariant, Platform, UploadKind } from '../const/recording.const';
 
 export type UploadLinkRequest = {
-	kind: RecordingKind;
+	kind: UploadKind;
 	extension: string;
 	platform: Platform;
 	displayMode: DisplayMode;
+	variant?: PhotoVariant;
 };
 
 export type UploadLinkResponse = {
 	uploadUrl: string;
 	fileName: string;
 };
+
+export type UploadContext = Pick<UploadLinkRequest, 'platform' | 'displayMode'>;

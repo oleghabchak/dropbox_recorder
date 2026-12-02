@@ -1,4 +1,4 @@
-import type { UploadLinkRequest } from '@entities/recording';
+import type { RecordingKind, UploadContext, UploadLinkRequest } from '@entities/recording';
 
 import type { LogLevel } from '../const/activityLog.const';
 
@@ -6,7 +6,8 @@ export type Browser = 'safari' | 'chrome' | 'other';
 
 export type PermissionHelpKey = 'ios-safari' | 'ios-chrome' | 'ios-standalone' | 'android' | 'other';
 
-export type Recording = Pick<UploadLinkRequest, 'kind' | 'platform' | 'displayMode'> & {
+export type Recording = UploadContext & {
+	kind: RecordingKind;
 	blob: Blob;
 	url: string;
 	mimeType: string;
