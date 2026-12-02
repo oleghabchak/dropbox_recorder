@@ -56,7 +56,7 @@ The home page is the voice/video recorder test (`features/recordMessage`, see be
 
 ## 🎙️ Dropbox recorder
 
-The home page records a voice message (max 60 s) or a short video (max 15 s) with `MediaRecorder`, plays it back locally, and uploads it to a Dropbox test folder. It also works as a Home Screen web app (`src/app/manifest.webmanifest`).
+The home page records a voice message (up to 3 minutes) or a short video (up to 60 seconds) with `MediaRecorder`, plays it back locally, and uploads it to a Dropbox test folder. It also works as a Home Screen web app (`src/app/manifest.webmanifest`).
 
 Flow: the browser asks `POST /api/recordings/upload-link` for a single-use Dropbox upload link, then POSTs the file straight to Dropbox. The Dropbox credentials stay on the server (a Vercel Function).
 
