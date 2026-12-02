@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import { ModalProvider } from '@core/providers/modalProvider';
 // eslint-disable-next-line boundaries/dependencies -- the Next.js root layout is the app composition root and must wire core providers
 import { ReactQueryProvider } from '@core/providers/reactQueryProvider';
+// eslint-disable-next-line boundaries/dependencies -- the Next.js root layout is the app composition root and must wire core providers
+import { ServiceWorkerProvider } from '@core/providers/serviceWorkerProvider';
 
 // eslint-disable-next-line boundaries/dependencies -- the root layout loads global styles from core
 import '@core/styles/index.scss';
@@ -45,6 +47,7 @@ const RootLayout = ({ children }: RootLayoutProps) => (
 				</div>
 				{/* a sibling of the page tree, so a route change does not unmount an open modal */}
 				<ModalProvider />
+				<ServiceWorkerProvider />
 			</ReactQueryProvider>
 		</body>
 	</html>

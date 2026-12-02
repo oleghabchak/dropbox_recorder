@@ -38,5 +38,6 @@ export function proxy(req: NextRequest) {
 
 export const config = {
 	// Run on every route except API routes, Next.js internals, metadata files and static assets.
-	matcher: ['/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+	// `sw.js` is here because a redirect answer makes the service worker registration fail.
+	matcher: ['/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|manifest.webmanifest|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };
