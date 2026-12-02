@@ -15,7 +15,7 @@ import { appRoutes } from '@shared/const/routes.const';
  * (one that is `public` or `guestOnly`), otherwise you create a redirect loop.
  */
 export const routerConfig = {
-	public: [appRoutes.HOME, appRoutes.SHARE] as string[],
+	public: [appRoutes.HOME, appRoutes.SHARE, appRoutes.HEIC_TEST] as string[],
 	guestOnly: [] as string[],
 	redirectUnauthenticated: appRoutes.HOME,
 	redirectAuthenticated: appRoutes.HOME,
