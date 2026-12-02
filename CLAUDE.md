@@ -43,11 +43,11 @@ src/
 ├── core/           # highest layer: providers (react-query, modals), global SCSS, ambient types
 ├── app/            # Next App Router — FSD "pages" layer (routes, layouts, error/loading files, `api/` Route Handlers, `manifest.webmanifest`, `apple-icon.png`)
 ├── widgets/        # composite UI blocks (header, exampleBar, appFallback)
-├── features/       # cross-entity business logic (exampleModal, recordMessage — the recorder on the home page)
+├── features/       # cross-entity business logic (exampleModal, recordMessage — the recorder on the home page, receiveShare — the `/share` page for photos from the Android share sheet)
 ├── entities/       # domain models (app — example entity; recording — the upload contract shared by client and Route Handler)
 ├── shared/         # api (request helper, server-only Dropbox client), config (axios/react-query/env/router), const, lib (hooks, utils, modal manager), types, UI kit, assets
 └── proxy.ts        # Next.js proxy (auth gate) — see Routing & auth
-public/             # PWA icons referenced by the manifest (icon-192.png, icon-512.png)
+public/             # PWA icons referenced by the manifest (icon-192.png, icon-512.png) and the service worker (sw.js)
 ```
 
 **Custom naming vs standard FSD:** `pages → app`, `app → core`. So `core` is the top layer and Next's routing directory `src/app` is the "pages" layer.
@@ -73,7 +73,7 @@ Access is gated by **`src/proxy.ts`** (Next 16 "proxy" convention — the rename
 - `routerConfig.public` / `routerConfig.guestOnly` — path allowlists (prefix-aware: `/dashboard` also covers `/dashboard/*`, `/` matches only `/`).
 - **Secure-by-default:** any route not listed as `public` or `guestOnly` is **private**. Add a private page → it is protected automatically; add a public/guest page → list its path.
 - Redirect targets (`redirectUnauthenticated`/`redirectAuthenticated`) must point to a reachable (`public`/`guestOnly`) route to avoid loops.
-- **The matcher skips `/api`, Next internals, metadata files and image extensions.** `manifest.webmanifest` is in that list because the proxy otherwise answered it with a 307 to `/`, so "Add to Home Screen" received HTML instead of a manifest. A metadata file without an image extension (a generated `/icon`, a `/sw.js`) needs the same entry. The other side of it: **a Route Handler under `src/app/api` is never gated**, so it validates and protects itself.
+- **The matcher skips `/api`, Next internals, metadata files and image extensions.** `manifest.webmanifest` is in that list because the proxy otherwise answered it with a 307 to `/`, so "Add to Home Screen" received HTML instead of a manifest. A metadata file without an image extension needs the same entry: `sw.js` is in the list because a redirect answer makes the service worker registration fail, and a generated `/icon` would need it too. The other side of it: **a Route Handler under `src/app/api` is never gated**, so it validates and protects itself.
 
 **Auth model:** the session is an **httpOnly cookie set by the backend** on login; the browser sends it automatically (axios `withCredentials: true`). It is only ever read **server-side** — in `proxy.ts` via `req.cookies`, and in Server Components/Route Handlers via `next/headers`. There is **no client-side token reading (no `js-cookie`) and no client route guard**. Proxy is an *optimistic* pre-filter; enforce real authorization close to the data.
 
@@ -128,6 +128,10 @@ The rule is [`CONVENTIONS.md` §9](CONVENTIONS.md). `src/shared/ui/Typography/` 
 - **`size={'custom'}` emits no class because there is no `.custom` rule.** That is the escape hatch for a value off the scale: the caller's own module owns it with nothing to out-specify. The cost to accept is that an off-scale size is invisible to a future scale change.
 - **The `color` prop only works because of the `Omit`.** `<p>` and `<span>` carry the legacy HTML `color` attribute in React's types, typed `string`; without omitting it the token union unions with `string`, collapses to `string`, and every colour typo compiles. Verified in this repo: `<Text color={'tomato'}>` fails to compile, as do `weight={'800'}` and `size={'xl'}`.
 - **`weight` is narrowed to what the sheet emits.** The shared `Weight` type allows `800`/`900`, for which there are no rules — `cls['w-800']` would be `undefined`, get filtered out of `additional`, and the element would silently keep its inherited weight. `TextWeightPreset` is `Extract<Weight, '400' | '500' | '600' | '700'>` so the mistake cannot be made.
+
+### Share target (`features/receiveShare`) — Android only
+
+The manifest's `share_target` puts the installed app in the Android share sheet; Safari on iOS does not implement `share_target`, so an iPhone Home Screen app can never appear there. The share is a multipart `POST` to `/api/share-target`, which **`public/sw.js` answers on the device**: it puts the photo in Cache Storage and redirects (303) to `/share`, which reads it once and deletes it. The photo is never uploaded, and a large phone photo never meets the Vercel Function body cap. The Route Handler at the same path only runs when no worker controls the page (the first launch before registration); it redirects to `/share?status=no-worker` without reading the body. Chrome lists the app only after a real install ("Install app"), not for a plain shortcut. `ServiceWorkerProvider` (core) registers the worker with `updateViaCache: 'none'`, so a changed `sw.js` needs no cache headers. `sw.js` cannot import TypeScript, so its cache name and key are repeated in `receiveShare/model/const/shareInbox.const.ts`.
 
 ### Recorder (`features/recordMessage`) — what is easy to undo
 

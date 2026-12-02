@@ -80,6 +80,8 @@ The UI is a dark, black-and-white single screen: Voice/Video switch → record (
 
 **Optional:** `NEXT_PUBLIC_DROPBOX_FOLDER_URL` = the view-only folder link, to show "Open folder" after an upload. It is built into the page, so set it before the deploy. ⚠ The page has no login: anyone who uploads once sees the link and can play every recording in the folder. Use it only for a short-lived test with test content, and unset it afterwards.
 
+**Share target (Android):** after "Install app" in Chrome, the app appears in the Android share sheet for images. A shared photo opens on `/share`; it stays on the phone (the service worker `public/sw.js` keeps it in Cache Storage until the page reads it) and is not uploaded. iPhone Home Screen apps cannot appear in the share sheet, because Safari does not support `share_target`.
+
 ## 📡 API & Data Fetching
 
 The HTTP stack is split by responsibility:
