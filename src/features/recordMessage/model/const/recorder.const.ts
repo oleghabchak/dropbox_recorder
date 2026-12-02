@@ -34,8 +34,8 @@ export const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
 };
 
 export const MAX_DURATION_MS: Record<RecordingKind, number> = {
-	[RecordingKind.VOICE]: 60_000,
-	[RecordingKind.VIDEO]: 15_000,
+	[RecordingKind.VOICE]: 180_000,
+	[RecordingKind.VIDEO]: 60_000,
 };
 
 export const VIDEO_BITS_PER_SECOND = 2_500_000;
