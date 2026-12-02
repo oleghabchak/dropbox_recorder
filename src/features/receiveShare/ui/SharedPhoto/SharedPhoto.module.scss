@@ -1,0 +1,33 @@
+.screen {
+	width: 100%;
+	max-width: 440px;
+	margin-inline: auto;
+	padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+.photo {
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-xl);
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}
+
+.details {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 16px;
+	font-size: 14px;
+
+	dt {
+		color: var(--fg-muted);
+	}
+
+	dd {
+		overflow-wrap: anywhere;
+	}
+}
