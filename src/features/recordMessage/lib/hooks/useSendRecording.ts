@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 
 import { recordingApi } from '@entities/recording';
+import { formatSize } from '@shared/lib/utils/formatSize';
 
 import { activityLog } from '../../model/api/activityLog.api';
 import { LogLevel } from '../../model/const/activityLog.const';
 import type { SendRecordingVariables } from '../../model/types/recorder.types';
-import { formatSize } from '../utils/formatRecording.util';
 
 export const useSendRecording = () => {
 	const [progress, setProgress] = useState(0);

@@ -3,13 +3,14 @@
 import { useCallback, useState } from 'react';
 
 import { RecordingKind } from '@entities/recording';
+import { formatSize } from '@shared/lib/utils/formatSize';
 
 import { activityLog } from '../../model/api/activityLog.api';
 import { LogLevel } from '../../model/const/activityLog.const';
 import { FacingMode, MAX_DURATION_MS, RecorderPhase } from '../../model/const/recorder.const';
 import type { Recording } from '../../model/types/recorder.types';
 import { createAudioContext, readLevel } from '../utils/audioLevel.util';
-import { formatDuration, formatSize } from '../utils/formatRecording.util';
+import { formatDuration } from '../utils/formatRecording.util';
 import { hasMultipleCameras } from '../utils/mediaStream.util';
 import { startRecorder } from '../utils/startRecorder.util';
 import { useCaptureResources } from './useCaptureResources';
