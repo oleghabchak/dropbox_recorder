@@ -43,7 +43,7 @@ src/
 ├── core/           # highest layer: providers (react-query, modals), global SCSS, ambient types
 ├── app/            # Next App Router — FSD "pages" layer (routes, layouts, error/loading files, `api/` Route Handlers, `manifest.webmanifest`, `apple-icon.png`)
 ├── widgets/        # composite UI blocks (header, exampleBar, appFallback)
-├── features/       # cross-entity business logic (exampleModal, recordMessage — the recorder on the home page, receiveShare — the `/share` page for photos from the Android share sheet)
+├── features/       # cross-entity business logic (exampleModal, recordMessage — the recorder on the home page, receiveShare — the `/share` page for photos from the Android share sheet, heicTest — the temporary `/heic-test` page)
 ├── entities/       # domain models (app — example entity; recording — the upload contract shared by client and Route Handler)
 ├── shared/         # api (request helper, server-only Dropbox client), config (axios/react-query/env/router), const, lib (hooks, utils, modal manager), types, UI kit, assets
 └── proxy.ts        # Next.js proxy (auth gate) — see Routing & auth
@@ -108,6 +108,8 @@ The HTTP stack is split by responsibility (all in `shared`, so no upward imports
 - `src/shared/api/dropbox.api.ts` — the server-only Dropbox client. `src/app/api/recordings/upload-link/route.ts` uses it to mint a **single-use temporary upload link** (`/2/files/get_temporary_upload_link`, server-chosen path, 300 s), and the browser POSTs the file straight to Dropbox. The token never reaches the browser, and a video never passes through a Vercel Function, whose request body is capped at about 4.5 MB.
 
 **Where `request` is the wrong tool.** `entities/recording/model/api/recording.api.ts` uses `fetch` for the link and `XMLHttpRequest` for the upload, because `request` carries three things that are wrong there: the external `baseURL` (a same-origin Route Handler is not on that host), `withCredentials` (cookies must not go to a cross-origin pre-signed upload URL), and the 401 reload (it would drop a recording held only in memory). The upload is XHR rather than `fetch` because `fetch` exposes no upload progress, and the UI shows a percentage.
+
+**The upload contract is wider than the recorder.** `UploadKind` is the two `RecordingKind`s plus `photo` (used by `/heic-test`, with an optional picker `variant` that goes into the file name). `photo` is not a `RecordingKind` because `ModeSwitch` renders every value of that enum, so the recorder's `Recording.kind` stays `RecordingKind`. `getUploadContext()` in the entity is the one place that reads the platform and display mode for a file name; the recorder adds only its browser detection on top.
 
 **Server logs** go through `shared/lib/utils/serverLog` — one JSON line per event (`upload_link.issued`, `.invalid`, `.failed`), so Vercel's log search can filter on `event`. It holds the single `eslint-disable no-console` for `console.info`, because the lint config allows only `warn`/`error`.
 
