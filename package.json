@@ -29,7 +29,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.0",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@svgr/webpack": "^8.1.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
